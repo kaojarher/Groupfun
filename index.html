@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>【100格百變版】趣味團康大富翁 🥳🎉</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --accent-gold: #f2d600;
+            --text-light: #ffffff;
+            --text-blue: #58a6ff;
+            --border-color: #30363d;
+            --blessing-color: #ff7b72;
+            
+            /* 巨型視覺設定 */
+            --icon-size-2x: 130px;
+            --title-size-2x: 52px;
+            --blessing-size-2x: 34px;
+            --player-size-2x: 85px;
+            --num-size-2x: 42px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f2937 0%, #0d1117 100%);
+            color: var(--text-light);
+            line-height: 1.3;
+            padding-bottom: 250px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 15px;
+            background: rgba(0,0,0,0.5);
+            border-bottom: 4px solid var(--accent-gold);
+        }
+
+        h1 {
+            color: var(--accent-gold);
+            font-size: 38px;
+            text-shadow: 0 0 15px rgba(242, 214, 0, 0.6);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-blue);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .scroll-hint {
+            text-align: center;
+            padding: 10px;
+            color: #f2d600;
+            font-size: 22px;
+            font-weight: bold;
+            background: rgba(242, 214, 0, 0.15);
+        }
+
+        /* 垂直棋盤：由下往上 (column-reverse) */
+        .board {
+            display: flex;
+            flex-direction: column-reverse;
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 15px;
+            gap: 30px;
+        }
+
+        /* 滿版巨型格子 */
+        .cell {
+            background: var(--card-bg);
+            border: 5px solid var(--border-color);
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            text-align: center;
+            padding: 20px 15px;
+            position: relative;
+            min-height: calc(100vh - 260px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            transition: border-color 0.3s;
+        }
+
+        .cell.special {
+            border-color: var(--accent-gold);
+            background: #1c2333;
+        }
+
+        .cell-num {
+            font-size: var(--num-size-2x);
+            color: var(--accent-gold);
+            font-weight: 900;
+            background: rgba(0,0,0,0.4);
+            padding: 2px 20px;
+            border-radius: 15px;
+        }
+
+        .cell-icon {
+            font-size: var(--icon-size-2x);
+            line-height: 1;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+        }
+
+        .cell-title {
+            font-size: var(--title-size-2x);
+            font-weight: 900;
+            color: #ffffff;
+            margin: 5px 0;
+        }
+
+        .cell-effect {
+            color: var(--accent-gold);
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .cell-blessing {
+            color: #7ee787;
+            font-size: var(--blessing-size-2x);
+            font-weight: bold;
+            background: rgba(126, 231, 135, 0.15);
+            padding: 10px 18px;
+            border-radius: 15px;
+            width: 95%;
+            word-break: break-all;
+        }
+
+        /* 巨型棋子放置區 */
+        .players-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            font-size: var(--player-size-2x);
+            background: rgba(0,0,0,0.6);
+            border: 3px dashed var(--accent-gold);
+            border-radius: 20px;
+            padding: 10px 20px;
+            min-height: 120px;
+            width: 95%;
+        }
+
+        /* 固定在下方的大操作區 */
+        .controls-fixed {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #161b22;
+            border-top: 6px solid var(--accent-gold);
+            padding: 15px 20px;
+            box-shadow: 0 -10px 35px rgba(0,0,0,0.9);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .turn-info {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .roll-area {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            width: 100%;
+            max-width: 500px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dice-display {
+            font-size: 65px;
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+        }
+
+        button.roll-btn-jumbo {
+            background: linear-gradient(135deg, #f2d600 0%, #ff9800 100%);
+            color: #000;
+            border: none;
+            padding: 16px;
+            font-size: 36px;
+            font-weight: 900;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b36b00;
+            transition: all 0.1s;
+            width: 100%;
+        }
+
+        button.roll-btn-jumbo:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #b36b00;
+        }
+
+        button.roll-btn-jumbo:disabled {
+            background: #444;
+            color: #888;
+            box-shadow: 0 4px 0 #222;
+            cursor: not-allowed;
+            transform: translateY(4px);
+        }
+
+        .status-msg-large {
+            grid-column: 1 / -1;
+            margin-top: 8px;
+            font-size: 24px;
+            color: var(--text-blue);
+            font-weight: bold;
+            text-align: center;
+            min-height: 2.2em;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🥳 100格趣味團康大富翁 🎉</h1>
+        <div class="subtitle">【挑戰100關】玩家 vs 電腦 AI</div>
+    </header>
+
+    <div class="scroll-hint">⬆️ 向上挑戰 100 格！一格一格邁向勝利 ⬆️</div>
+
+    <!-- 垂直棋盤 (由下往上排列) -->
+    <div class="board" id="board"></div>
+
+    <!-- 固定在下方的大操作區 -->
+    <div class="controls-fixed">
+        <div class="turn-info" id="turn-info">輪到：玩家 (🧍 玩家)</div>
+        
+        <div class="roll-area">
+            <div class="dice-display" id="dice">🎲</div>
+            <button class="roll-btn-jumbo" id="roll-btn" onclick="rollDice()">擲骰子</button>
+            <div class="status-msg-large" id="status-msg">點擊按鈕開始團康挑戰！</div>
+        </div>
+    </div>
+
+    <script>
+        // 自動生成 100 格團康主題資料 (0 ~ 100 共 101 格)
+        const generate100Board = () => {
+            const rawTasks = [
+                { title: "大笑三聲", icon: "😄", blessing: "哈哈大笑，好運一直來！" },
+                { title: "原地深蹲3下", icon: "🏋️", blessing: "腳踏實地，健康滿分！" },
+                { title: "模仿大猩猩", icon: "🦍", blessing: "充滿活力，勇猛無敵！" },
+                { title: "搭乘火箭", icon: "🚀", effect: 3, effectText: "直飛向上 3 步！", blessing: "事業飛黃騰達！" },
+                { title: "給旁邊人掌聲", icon: "👏", blessing: "懂得欣賞，人緣極佳！" },
+                { title: "踩到香蕉皮", icon: "🍌", effect: -2, effectText: "滑倒向下 2 步！", blessing: "在哪裡跌倒，在哪裡站起來！" },
+                { title: "唱一句歌", icon: "🎤", blessing: "歌聲優美，繞梁三日！" },
+                { title: "擺出英雄姿勢", icon: "🦸", blessing: "自信滿滿，拯救世界！" },
+                { title: "喝一口水", icon: "🥤", blessing: "補充水分，精神百倍！" },
+                { title: "原地踏步10下", icon: "🚶", blessing: "千里之行，始於足下！" },
+                { title: "暫停休息", icon: "💤", effect: "skip", effectText: "休息暫停一回合！", blessing: "休息是為了走更長遠的路！" },
+                { title: "幸運噴射", icon: "✨", effect: 2, effectText: "幸運向上 2 步！", blessing: "幸運女神眷顧你！" },
+                { title: "模仿貓咪叫", icon: "🐱", blessing: "喵～招財進寶萌翻天！" },
+                { title: "做出鬼臉", icon: "😜", blessing: "幽默風趣，帶給大眾歡樂！" },
+                { title: "伸展拉筋", icon: "🧘", blessing: "筋長一吋，壽延十年！" },
+                { title: "大喊喊加油", icon: "📣", blessing: "熱血沸騰，動力十足！" },
+                { title: "踩到地雷", icon: "💣", effect: -3, effectText: "炸飛向下 3 步！", blessing: "越挫越勇，大難不死！" },
+                { title: "學狗汪汪叫", icon: "🐶", blessing: "旺旺前來，財源滾滾！" },
+                { title: "搥搥肩膀", icon: "💆", blessing: "舒緩身心，萬事順心！" },
+                { title: "原地跳躍5下", icon: "🦘", blessing: "躍躍欲試，更上一層樓！" }
+            ];
+
+            const list = [{ title: "團康起點", icon: "🚩", blessing: "歡樂團康大賽，正式開始！" }];
+
+            for (let i = 1; i < 100; i++) {
+                const template = rawTasks[(i - 1) % rawTasks.length];
+                list.push({
+                    title: template.title,
+                    icon: template.icon,
+                    effect: template.effect || null,
+                    effectText: template.effectText || null,
+                    blessing: template.blessing
+                });
+            }
+
+            // 第 100 格 終點
+            list.push({ title: "團康大贏家", icon: "🏆", blessing: "恭喜成為全場團康之王！萬歲！" });
+            return list;
+        };
+
+        const boardData = generate100Board();
+
+        // 玩家設定：玩家 1 為真人，玩家 2 為電腦 AI
+        const players = [
+            { id: 1, name: "玩家", emoji: "🧍", pos: 0, skip: false, isAI: false },
+            { id: 2, name: "電腦", emoji: "🤖", pos: 0, skip: false, isAI: true }
+        ];
+
+        let currentPlayerIndex = 0;
+        let isRolling = false;
+
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        // 初始化滿版巨型 100 格棋盤
+        function initBoard() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            
+            boardData.forEach((cell, index) => {
+                const cellEl = document.createElement('div');
+                cellEl.className = `cell ${cell.effect ? 'special' : ''}`;
+                cellEl.id = `cell-${index}`;
+                
+                cellEl.innerHTML = `
+                    <div class="cell-num">${index === 0 ? 'START 起點' : index === 100 ? 'GOAL 終點' : '第 ' + index + ' 格'}</div>
+                    <div class="cell-icon">${cell.icon}</div>
+                    <div class="cell-title">${cell.title}</div>
+                    ${cell.effectText ? `<div class="cell-effect">[${cell.effectText}]</div>` : ''}
+                    <div class="cell-blessing">✨ ${cell.blessing}</div>
+                    <div class="players-container" id="players-cell-${index}"></div>
+                `;
+                boardEl.appendChild(cellEl);
+            });
+            updatePlayersUI();
+            
+            // 開局自動定位到起點 0
+            setTimeout(() => scrollToCell(0), 100);
+        }
+
+        // 更新棋子位置
+        function updatePlayersUI() {
+            boardData.forEach((_, index) => {
+                const container = document.getElementById(`players-cell-${index}`);
+                if (container) container.innerHTML = '';
+            });
+
+            players.forEach(p => {
+                const container = document.getElementById(`players-cell-${p.pos}`);
+                if (container) {
+                    const pEl = document.createElement('span');
+                    pEl.innerText = p.emoji;
+                    container.appendChild(pEl);
+                }
+            });
+        }
+
+        // 平滑捲動，讓畫面跟隨棋子
+        function scrollToCell(cellIndex) {
+            const cellEl = document.getElementById(`cell-${cellIndex}`);
+            if (cellEl) {
+                cellEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // 擲骰子邏輯
+        function rollDice() {
+            if (isRolling) return;
+            
+            const player = players[currentPlayerIndex];
+            const statusEl = document.getElementById('status-msg');
+
+            if (player.skip) {
+                player.skip = false;
+                statusEl.innerText = `${player.name} ${player.emoji} 休息暫停一次！`;
+                setTimeout(nextTurn, 1800);
+                return;
+            }
+
+            isRolling = true;
+            const diceEl = document.getElementById('dice');
+            const rollBtn = document.getElementById('roll-btn');
+            rollBtn.disabled = true;
+
+            scrollToCell(player.pos);
+
+            let count = 0;
+            const diceIcons = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+            const interval = setInterval(() => {
+                const randomVal = Math.floor(Math.random() * 6) + 1;
+                diceEl.innerText = diceIcons[randomVal - 1];
+                count++;
+                if (count > 10) {
+                    clearInterval(interval);
+                    const diceValue = Math.floor(Math.random() * 6) + 1;
+                    diceEl.innerText = diceIcons[diceValue - 1];
+                    movePlayerStepByStep(player, diceValue);
+                }
+            }, 80);
+        }
+
+        // 一格一格走動動畫
+        async function movePlayerStepByStep(player, steps) {
+            const statusEl = document.getElementById('status-msg');
+            statusEl.innerText = `${player.name} ${player.emoji} 擲出 ${steps} 點！`;
+            await sleep(600);
+
+            // 1. 逐格前進
+            for (let stepCount = 1; stepCount <= steps; stepCount++) {
+                if (player.pos < boardData.length - 1) {
+                    player.pos += 1;
+                    updatePlayersUI();
+                    scrollToCell(player.pos);
+                    
+                    statusEl.innerText = `${player.name} ${player.emoji} 前進第 ${stepCount} / ${steps} 步 (第 ${player.pos} 格)`;
+                    await sleep(450); // 每格停頓 0.45 秒
+                }
+            }
+
+            // 2. 停靠目標格
+            const currentCell = boardData[player.pos];
+            
+            // 到達 100 格終點
+            if (player.pos === boardData.length - 1) {
+                statusEl.innerText = `🎉 恭喜【${player.name} ${player.emoji}】成功登頂 100 格！\n🏆 ${currentCell.blessing}`;
+                document.getElementById('roll-btn').innerText = "遊戲結束";
+                document.getElementById('roll-btn').disabled = true;
+                return;
+            }
+
+            // 停靠說明
+            statusEl.innerText = `${player.name} 來到【${currentCell.title}】\n✨ ${currentCell.blessing}`;
+            await sleep(1200);
+
+            // 3. 特殊效果處置
+            if (currentCell.effect) {
+                if (typeof currentCell.effect === 'number') {
+                    const effectSteps = currentCell.effect;
+                    const dir = effectSteps > 0 ? 1 : -1;
+                    const actionName = effectSteps > 0 ? "向上" : "向下";
+                    
+                    statusEl.innerText += `\n觸發效果：${actionName} ${Math.abs(effectSteps)} 步！`;
+                    await sleep(1000);
+
+                    // 效果移動也採逐格走
+                    for (let e = 0; e < Math.abs(effectSteps); e++) {
+                        let nextPos = player.pos + dir;
+                        if (nextPos >= 0 && nextPos < boardData.length) {
+                            player.pos = nextPos;
+                            updatePlayersUI();
+                            scrollToCell(player.pos);
+                            await sleep(450);
+                        }
+                    }
+                } else if (currentCell.effect === 'skip') {
+                    player.skip = true;
+                    statusEl.innerText += `\n觸發效果：下回合暫停！`;
+                    await sleep(1000);
+                }
+            }
+
+            // 4. 準備換下一位
+            await sleep(1000);
+            nextTurn();
+        }
+
+        // 切換回合
+        function nextTurn() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            const nextPlayer = players[currentPlayerIndex];
+            const turnInfoEl = document.getElementById('turn-info');
+            const rollBtn = document.getElementById('roll-btn');
+            const statusEl = document.getElementById('status-msg');
+
+            isRolling = false;
+            scrollToCell(nextPlayer.pos);
+
+            if (nextPlayer.isAI) {
+                turnInfoEl.innerText = `輪到：${nextPlayer.name} ${nextPlayer.emoji} (思考中...)`;
+                rollBtn.disabled = true;
+                rollBtn.innerText = "電腦思考中";
+                statusEl.innerText = "電腦正在準備擲骰子...";
+
+                setTimeout(() => {
+                    rollDice();
+                }, 1500);
+            } else {
+                turnInfoEl.innerText = `輪到：${nextPlayer.name} (${nextPlayer.emoji})`;
+                rollBtn.disabled = false;
+                rollBtn.innerText = "擲骰子";
+                statusEl.innerText = "請點擊按鈕擲骰子";
+            }
+        }
+
+        // 啟動遊戲
+        initBoard();
+    </script>
+</body>
+</html>
